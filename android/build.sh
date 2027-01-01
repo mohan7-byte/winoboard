@@ -13,7 +13,10 @@ if [[ -z "$SDK_ROOT" ]]; then
 fi
 
 BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-PLATFORM_DIR="$(find "$SDK_ROOT/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' | sort -V | tail -n 1)"
+PLATFORM_DIR="$(find "$SDK_ROOT/platforms" -mindepth 1 -maxdepth 1 -type d | grep -E '/android-[0-9]+$' | sort -V | tail -n 1 || true)"
+if [[ -z "$PLATFORM_DIR" ]]; then
+  PLATFORM_DIR="$(find "$SDK_ROOT/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' | sort -V | tail -n 1)"
+fi
 
 if [[ -z "$BUILD_TOOLS_DIR" || -z "$PLATFORM_DIR" ]]; then
   echo "ERROR: Android build-tools or platform jar not found in $SDK_ROOT" >&2
@@ -46,10 +49,18 @@ mkdir -p "$BUILD_DIR/res" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"
 
 # 3. Compile Java sources (zero third-party dependencies!)
 mapfile -t JAVA_FILES < <(find "$ANDROID_DIR/src" "$BUILD_DIR/gen" -name '*.java')
-javac -encoding UTF-8 -source 1.8 -target 1.8 \
-  -bootclasspath "$ANDROID_JAR" \
-  -d "$BUILD_DIR/classes" \
-  "${JAVA_FILES[@]}"
+LAMBDA_STUBS="$BUILD_TOOLS_DIR/core-lambda-stubs.jar"
+if [[ -f "$LAMBDA_STUBS" ]]; then
+  javac -encoding UTF-8 -source 1.8 -target 1.8 \
+    -bootclasspath "$ANDROID_JAR:$LAMBDA_STUBS" \
+    -d "$BUILD_DIR/classes" \
+    "${JAVA_FILES[@]}"
+else
+  javac -encoding UTF-8 -source 1.8 -target 1.8 \
+    -cp "$ANDROID_JAR" \
+    -d "$BUILD_DIR/classes" \
+    "${JAVA_FILES[@]}"
+fi
 
 # 4. Dex bytecode
 mapfile -t CLASS_FILES < <(find "$BUILD_DIR/classes" -name '*.class')

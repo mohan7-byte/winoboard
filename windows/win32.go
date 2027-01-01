@@ -1095,7 +1095,7 @@ func (a *trayApp) paintQRWindow(hwnd uintptr) {
 	procSetTextColor.Call(hdc, 0x002A170F) // dark slate BGR
 
 	if a.qrTitleFont != 0 {
-		old := procSelectObject.Call(hdc, a.qrTitleFont)
+		old, _, _ := procSelectObject.Call(hdc, a.qrTitleFont)
 		titleRc := winRect{Left: 0, Top: scaleDPI(12, dpi), Right: cw, Bottom: scaleDPI(38, dpi)}
 		title := utf16Ptr("Winoboard · " + a.hostname)
 		procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(title)), ^uintptr(0), uintptr(unsafe.Pointer(&titleRc)), dtCenter|dtVCenter|dtSingleLine|dtNoPrefix)
@@ -1104,7 +1104,7 @@ func (a *trayApp) paintQRWindow(hwnd uintptr) {
 
 	if a.qrFont != 0 {
 		procSetTextColor.Call(hdc, 0x00695547)
-		old := procSelectObject.Call(hdc, a.qrFont)
+		old, _, _ := procSelectObject.Call(hdc, a.qrFont)
 		subRc := winRect{Left: scaleDPI(12, dpi), Top: scaleDPI(38, dpi), Right: cw - scaleDPI(12, dpi), Bottom: scaleDPI(58, dpi)}
 		sub := utf16Ptr("Scan with phone camera for instant web typing")
 		procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(sub)), ^uintptr(0), uintptr(unsafe.Pointer(&subRc)), dtCenter|dtVCenter|dtSingleLine|dtNoPrefix)

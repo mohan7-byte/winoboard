@@ -1,0 +1,9 @@
+{
+  "name": "Winoboard",
+  "short_name": "Winoboard",
+  "description": "Instant local Wi-Fi text & voice typing to Windows",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb"
+}

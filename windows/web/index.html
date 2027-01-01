@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="/manifest.json">
+  <title>Winoboard</title>
+  <style>
+    :root {
+      --bg-light: #f1f5f9;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --surface-2-light: #e2e8f0;
+      --surface-2-dark: #334155;
+      --text-light: #0f172a;
+      --text-dark: #f8fafc;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --brand-light: #2563eb;
+      --brand-dark: #3b82f6;
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+      --err-light: #b91c1c;
+      --err-dark: #f87171;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --ok: var(--ok-light);
+      --err: var(--err-light);
+      --target-size: 32px;
+
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --ok: var(--ok-dark);
+        --err: var(--err-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+      }
+    }
+
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-block-size: 100%;
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+      accent-color: var(--brand);
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      overflow-wrap: break-word;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      inline-size: 0.55rem;
+      block-size: 0.55rem;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+      max-inline-size: 46rem;
+      inline-size: 100%;
+      margin-inline: auto;
+    }
+
+    .recent {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      min-block-size: 4rem;
+    }
+
+    .empty-hint {
+      margin: auto 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-wrap: pretty;
+      padding: 1rem 0.5rem;
+    }
+
+    .chip-item {
+      text-align: start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      font: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      min-block-size: var(--target-size);
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .chip-item:active {
+      background: var(--surface-2);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0 0.7rem;
+      min-block-size: var(--target-size);
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-btn {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      padding: 0 0.75rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: var(--surface-2);
+    }
+
+    .spacer { flex: 1; min-inline-size: 0; }
+
+    form {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+    }
+
+    textarea {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 3.1rem;
+      max-block-size: 10rem;
+      resize: none;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .send-btn {
+      min-block-size: 3.1rem;
+      min-inline-size: 3.6rem;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 0.85rem;
+      background: var(--brand);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:active { opacity: 0.88; }
+
+    .feedback {
+      min-block-size: 1.2rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .feedback.err { color: var(--err); }
+    .feedback.ok { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="dot" class="dot" aria-hidden="true"></span>
+      <h1>Winoboard</h1>
+    </div>
+    <span id="status" class="status" role="status" aria-live="polite">Connecting...</span>
+  </header>
+
+  <main>
+    <section id="recent" class="recent" aria-label="Recently sent messages">
+      <p id="empty" class="empty-hint">बोलो या लिखो और Enter दबाओ — सीधा Windows में पेस्ट हो जाएगा।</p>
+    </section>
+
+    <div class="toolbar">
+      <label class="toggle-label" for="auto-enter">
+        <input id="auto-enter" type="checkbox">
+        Auto-Enter
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="key-btn" data-key="undo" aria-label="Undo on PC (Ctrl+Z)">↶ Undo</button>
+      <button type="button" class="key-btn" data-key="backspace" aria-label="Backspace on PC">⌫</button>
+      <button type="button" class="key-btn" data-key="enter" aria-label="Enter on PC">↵</button>
+    </div>
+
+    <form id="chat-form">
+      <label for="msg" class="visually-hidden">Text to paste on Windows</label>
+      <textarea id="msg" rows="2" placeholder="Type or voice type here... (हिंदी / English / 😊)" enterkeyhint="send" autofocus></textarea>
+      <button type="submit" class="send-btn" id="send-btn" aria-label="Send to Windows">Send</button>
+    </form>
+
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById('chat-form');
+    const msg = document.getElementById('msg');
+    const dot = document.getElementById('dot');
+    const statusEl = document.getElementById('status');
+    const feedbackEl = document.getElementById('feedback');
+    const recentEl = document.getElementById('recent');
+    const emptyEl = document.getElementById('empty');
+    const autoEnterEl = document.getElementById('auto-enter');
+
+    try {
+      autoEnterEl.checked = localStorage.getItem('winoboard_auto_enter') === '1';
+    } catch (_) {}
+
+    autoEnterEl.addEventListener('change', () => {
+      try {
+        localStorage.setItem('winoboard_auto_enter', autoEnterEl.checked ? '1' : '0');
+      } catch (_) {}
+      msg.focus();
+    });
+
+    function setFeedback(text, kind) {
+      feedbackEl.textContent = text;
+      feedbackEl.className = 'feedback' + (kind ? ' ' + kind : '');
+    }
+
+    const recent = [];
+    function addRecent(text) {
+      const idx = recent.indexOf(text);
+      if (idx !== -1) recent.splice(idx, 1);
+      recent.unshift(text);
+      if (recent.length > 6) recent.length = 6;
+      renderRecent();
+    }
+
+    function renderRecent() {
+      recentEl.textContent = '';
+      if (recent.length === 0) {
+        recentEl.appendChild(emptyEl);
+        return;
+      }
+      for (let i = recent.length - 1; i >= 0; i--) {
+        const text = recent[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-item';
+        btn.textContent = text;
+        btn.title = 'Tap to paste again';
+        btn.addEventListener('click', () => {
+          sendText(text, false);
+          msg.focus();
+        });
+        recentEl.appendChild(btn);
+      }
+    }
+
+    async function ping() {
+      try {
+        const res = await fetch('/ping', { cache: 'no-store' });
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        dot.className = 'dot ok';
+        statusEl.textContent = 'Connected · ' + (data.name || 'PC');
+      } catch (_) {
+        dot.className = 'dot err';
+        statusEl.textContent = 'Disconnected';
+      }
+    }
+
+    async function sendText(text, clearBox) {
+      if (!text) return;
+      try {
+        const res = await fetch('/type', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, enter: autoEnterEl.checked })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (clearBox) {
+          msg.value = '';
+          msg.style.height = 'auto';
+        }
+        addRecent(text);
+        setFeedback('Pasted ✓', 'ok');
+        if (navigator.vibrate) navigator.vibrate(15);
+      } catch (_) {
+        setFeedback('Send failed — check Wi-Fi connection', 'err');
+      }
+    }
+
+    async function sendKey(key) {
+      try {
+        const res = await fetch('/key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (navigator.vibrate) navigator.vibrate(10);
+      } catch (_) {
+        setFeedback('Action failed — check Wi-Fi connection', 'err');
+      }
+      msg.focus();
+    }
+
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      btn.addEventListener('click', () => sendKey(btn.dataset.key));
+    });
+
+    msg.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        if (event.isComposing || event.keyCode === 229) {
+          return;
+        }
+        form.requestSubmit();
+      }
+    });
+
+    msg.addEventListener('input', () => {
+      msg.style.height = 'auto';
+      msg.style.height = Math.min(msg.scrollHeight, 160) + 'px';
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = msg.value;
+      if (!text) return;
+      sendText(text, true);
+      msg.focus();
+    });
+
+    ping();
+    setInterval(() => {
+      if (!document.hidden) ping();
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) ping();
+    });
+  </script>
+</body>
+</html>
